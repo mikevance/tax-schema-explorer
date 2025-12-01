@@ -1,0 +1,1776 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/schemas/tax-return.json",
+  "title": "TaxReturn",
+  "type": "object",
+  "required": [
+    "taxYear",
+    "primaryTaxpayer",
+    "filingStatus",
+    "dependents",
+    "income",
+    "adjustments",
+    "deductions",
+    "credits",
+    "healthCoverage",
+    "payments",
+    "foreignAndCrypto"
+  ],
+  "properties": {
+    "taxYear": {
+      "type": "integer",
+      "minimum": 1900
+    },
+    "primaryTaxpayer": {
+      "$ref": "#/definitions/Taxpayer"
+    },
+    "spouse": {
+      "$ref": "#/definitions/Taxpayer"
+    },
+    "filingStatus": {
+      "$ref": "#/definitions/FilingStatus"
+    },
+    "dependents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Dependent"
+      }
+    },
+    "income": {
+      "$ref": "#/definitions/IncomeSection"
+    },
+    "adjustments": {
+      "$ref": "#/definitions/AdjustmentSection"
+    },
+    "deductions": {
+      "$ref": "#/definitions/DeductionSection"
+    },
+    "credits": {
+      "$ref": "#/definitions/CreditSection"
+    },
+    "healthCoverage": {
+      "$ref": "#/definitions/HealthCoverageSection"
+    },
+    "payments": {
+      "$ref": "#/definitions/PaymentSection"
+    },
+    "foreignAndCrypto": {
+      "$ref": "#/definitions/ForeignAndCryptoSection"
+    },
+    "householdEmployment": {
+      "$ref": "#/definitions/HouseholdEmploymentSection"
+    },
+    "bankForRefund": {
+      "$ref": "#/definitions/BankAccount"
+    },
+    "metadata": {
+      "$ref": "#/definitions/ReturnMetadata"
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "FilingStatus": {
+      "type": "string",
+      "enum": [
+        "SINGLE",
+        "MARRIED_FILING_JOINTLY",
+        "MARRIED_FILING_SEPARATELY",
+        "HEAD_OF_HOUSEHOLD",
+        "QUALIFYING_SURVIVING_SPOUSE"
+      ]
+    },
+    "DataSourceType": {
+      "type": "string",
+      "enum": [
+        "USER_ENTERED",
+        "EMPLOYER_W2",
+        "PAYER_1099",
+        "GOVERNMENT_IRS_TRANSCRIPT",
+        "GOVERNMENT_SSA",
+        "GOVERNMENT_STATE",
+        "GOVERNMENT_HEALTH_MARKETPLACE",
+        "BANK_FINANCIAL_INSTITUTION",
+        "BROKERAGE_CRYPTO_EXCHANGE",
+        "MORTGAGE_SERVICER",
+        "INSURANCE_PROVIDER",
+        "EDUCATIONAL_INSTITUTION",
+        "TAX_PROFESSIONAL",
+        "OTHER_THIRD_PARTY"
+      ]
+    },
+    "DataSourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "$ref": "#/definitions/DataSourceType"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "documentType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "documentId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "PersonIdentity": {
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string"
+        },
+        "middleName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "suffix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ssnOrItin": {
+          "type": "string"
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "format": "date"
+        },
+        "isBlind": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isDisabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isDeceased": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "dateOfDeath": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      },
+      "required": [
+        "firstName",
+        "lastName",
+        "ssnOrItin",
+        "dateOfBirth"
+      ],
+      "additionalProperties": false
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "street1": {
+          "type": "string"
+        },
+        "street2": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "street1",
+        "city",
+        "state",
+        "postalCode",
+        "country"
+      ],
+      "additionalProperties": false
+    },
+    "Taxpayer": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "$ref": "#/definitions/PersonIdentity"
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "email"
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "address": {
+          "$ref": "#/definitions/Address"
+        },
+        "residencyStatus": {
+          "type": "string",
+          "enum": [
+            "US_CITIZEN",
+            "RESIDENT_ALIEN",
+            "NONRESIDENT_ALIEN"
+          ]
+        }
+      },
+      "required": [
+        "identity",
+        "address",
+        "residencyStatus"
+      ],
+      "additionalProperties": false
+    },
+    "Dependent": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "$ref": "#/definitions/PersonIdentity"
+        },
+        "relationshipToTaxpayer": {
+          "type": "string"
+        },
+        "livedWithTaxpayerMonths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "isFullTimeStudent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isQualifyingChildForCTC": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isQualifyingRelative": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "supportProvidedByTaxpayerPct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "identity",
+        "relationshipToTaxpayer",
+        "livedWithTaxpayerMonths"
+      ],
+      "additionalProperties": false
+    },
+    "W2Income": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "employerName": {
+          "type": "string"
+        },
+        "employerEin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "employerAddress": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/Address"
+            }
+          ]
+        },
+        "wages": {
+          "type": "number"
+        },
+        "federalTaxWithheld": {
+          "type": "number"
+        },
+        "socialSecurityWages": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "socialSecurityTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "medicareWages": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "medicareTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dependentCareBenefits": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "retirementPlanIndicator": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "statutoryEmployeeIndicator": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "stateWages": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "stateTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "localWages": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "localTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "localityName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "otherBoxes": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "employerName",
+        "wages",
+        "federalTaxWithheld"
+      ],
+      "additionalProperties": false
+    },
+    "SelfEmploymentDocType": {
+      "type": "string",
+      "enum": [
+        "1099-NEC",
+        "1099-MISC",
+        "1099-K",
+        "NO_FORM"
+      ]
+    },
+    "BusinessExpense": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "category",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "ScheduleCActivity": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "businessName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ein": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "principalBusinessCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "accountingMethod": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "CASH",
+            "ACCRUAL",
+            null
+          ]
+        },
+        "grossReceipts": {
+          "type": "number"
+        },
+        "docTypeBreakdown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/definitions/SelfEmploymentDocType"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "dataSources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/DataSourceRef"
+                }
+              }
+            },
+            "required": [
+              "type",
+              "amount"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "expenses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BusinessExpense"
+          }
+        },
+        "homeOfficeExpense": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "squareFeetHome": {
+              "type": "number"
+            },
+            "squareFeetOffice": {
+              "type": "number"
+            },
+            "simplifiedMethodUsed": {
+              "type": "boolean"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "dataSources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DataSourceRef"
+              }
+            }
+          },
+          "required": [
+            "squareFeetHome",
+            "squareFeetOffice",
+            "simplifiedMethodUsed",
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        "vehicleExpense": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "method": {
+              "type": "string",
+              "enum": [
+                "MILEAGE",
+                "ACTUAL"
+              ]
+            },
+            "businessMiles": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "totalMiles": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "actualExpenses": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "dataSources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DataSourceRef"
+              }
+            }
+          },
+          "required": [
+            "method"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "grossReceipts"
+      ],
+      "additionalProperties": false
+    },
+    "InterestIncome": {
+      "type": "object",
+      "properties": {
+        "payerName": {
+          "type": "string"
+        },
+        "taxableInterest": {
+          "type": "number"
+        },
+        "taxExemptInterest": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "usSavingsBondInterest": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "foreignInterest": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "payerName",
+        "taxableInterest"
+      ],
+      "additionalProperties": false
+    },
+    "DividendIncome": {
+      "type": "object",
+      "properties": {
+        "payerName": {
+          "type": "string"
+        },
+        "ordinaryDividends": {
+          "type": "number"
+        },
+        "qualifiedDividends": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capitalGainDistributions": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "foreignTaxPaid": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "payerName",
+        "ordinaryDividends"
+      ],
+      "additionalProperties": false
+    },
+    "CapitalAssetType": {
+      "type": "string",
+      "enum": [
+        "STOCK",
+        "BOND",
+        "FUND",
+        "CRYPTO",
+        "OTHER"
+      ]
+    },
+    "CapitalGainTransaction": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "assetType": {
+          "$ref": "#/definitions/CapitalAssetType"
+        },
+        "description": {
+          "type": "string"
+        },
+        "acquisitionDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "dispositionDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "proceeds": {
+          "type": "number"
+        },
+        "costBasis": {
+          "type": "number"
+        },
+        "isWashSale": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "isShortTerm": {
+          "type": "boolean"
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "assetType",
+        "description",
+        "acquisitionDate",
+        "dispositionDate",
+        "proceeds",
+        "costBasis",
+        "isShortTerm"
+      ],
+      "additionalProperties": false
+    },
+    "RetirementDistribution": {
+      "type": "object",
+      "properties": {
+        "payerName": {
+          "type": "string"
+        },
+        "grossDistribution": {
+          "type": "number"
+        },
+        "taxableAmount": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "distributionCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "isIraSimpleSep": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "federalTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "payerName",
+        "grossDistribution"
+      ],
+      "additionalProperties": false
+    },
+    "SocialSecurityIncome": {
+      "type": "object",
+      "properties": {
+        "grossBenefits": {
+          "type": "number"
+        },
+        "medicarePremiums": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "federalTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "grossBenefits"
+      ],
+      "additionalProperties": false
+    },
+    "UnemploymentIncome": {
+      "type": "object",
+      "properties": {
+        "payerName": {
+          "type": "string"
+        },
+        "unemploymentComp": {
+          "type": "number"
+        },
+        "federalTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "payerName",
+        "unemploymentComp"
+      ],
+      "additionalProperties": false
+    },
+    "RentalProperty": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "propertyAddress": {
+          "$ref": "#/definitions/Address"
+        },
+        "daysRented": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "daysPersonalUse": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "income": {
+          "type": "number"
+        },
+        "expensesByCategory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "depreciationAmount": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "propertyAddress",
+        "daysRented",
+        "daysPersonalUse",
+        "income"
+      ],
+      "additionalProperties": false
+    },
+    "K1Income": {
+      "type": "object",
+      "properties": {
+        "sourceName": {
+          "type": "string"
+        },
+        "ein": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "formType": {
+          "type": "string",
+          "enum": [
+            "1065",
+            "1120S",
+            "1041"
+          ]
+        },
+        "ordinaryBusinessIncome": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "interest": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dividends": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "capitalGain": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "selfEmploymentEarnings": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "otherItems": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "sourceName",
+        "formType"
+      ],
+      "additionalProperties": false
+    },
+    "OtherIncomeCategory": {
+      "type": "string",
+      "enum": [
+        "GAMBLING",
+        "ALIMONY_RECEIVED",
+        "JURY_DUTY",
+        "SCHOLARSHIP_TAXABLE",
+        "PRIZE_AWARD",
+        "CANCELLATION_OF_DEBT",
+        "HOBBY",
+        "OTHER"
+      ]
+    },
+    "OtherIncomeItem": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "category": {
+          "$ref": "#/definitions/OtherIncomeCategory"
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "description",
+        "amount",
+        "category"
+      ],
+      "additionalProperties": false
+    },
+    "IncomeSection": {
+      "type": "object",
+      "properties": {
+        "w2s": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/W2Income"
+          }
+        },
+        "scheduleCActivities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ScheduleCActivity"
+          }
+        },
+        "interest": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/InterestIncome"
+          }
+        },
+        "dividends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DividendIncome"
+          }
+        },
+        "capitalGains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CapitalGainTransaction"
+          }
+        },
+        "retirementDistributions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RetirementDistribution"
+          }
+        },
+        "socialSecurity": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/SocialSecurityIncome"
+            }
+          ]
+        },
+        "unemployment": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UnemploymentIncome"
+          }
+        },
+        "rentals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RentalProperty"
+          }
+        },
+        "k1s": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/K1Income"
+          }
+        },
+        "otherIncome": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OtherIncomeItem"
+          }
+        }
+      },
+      "required": [
+        "w2s",
+        "scheduleCActivities",
+        "interest",
+        "dividends",
+        "capitalGains",
+        "retirementDistributions",
+        "unemployment",
+        "rentals",
+        "k1s",
+        "otherIncome"
+      ],
+      "additionalProperties": false
+    },
+    "AdjustmentCategory": {
+      "type": "string",
+      "enum": [
+        "EDUCATOR_EXPENSES",
+        "HSA_DEDUCTION",
+        "SELF_EMPLOYED_HEALTH_INSURANCE",
+        "SELF_EMPLOYED_RETIREMENT",
+        "STUDENT_LOAN_INTEREST",
+        "TRADITIONAL_IRA_CONTRIBUTION",
+        "ALIMONY_PAID",
+        "EARLY_WITHDRAWAL_PENALTY",
+        "OTHER"
+      ]
+    },
+    "AdjustmentItem": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/AdjustmentCategory"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "category",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "AdjustmentSection": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AdjustmentItem"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "DeductionType": {
+      "type": "string",
+      "enum": [
+        "STANDARD",
+        "ITEMIZED"
+      ]
+    },
+    "MedicalExpense": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "TaxPaidCategory": {
+      "type": "string",
+      "enum": [
+        "STATE_INCOME",
+        "STATE_SALES",
+        "REAL_ESTATE",
+        "PERSONAL_PROPERTY",
+        "OTHER"
+      ]
+    },
+    "TaxPaid": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/TaxPaidCategory"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "category",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "CharitableContributionType": {
+      "type": "string",
+      "enum": [
+        "CASH",
+        "NONCASH"
+      ]
+    },
+    "CharitableContribution": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/CharitableContributionType"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "organizationName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "amount"
+      ],
+      "additionalProperties": false
+    },
+    "DeductionSection": {
+      "type": "object",
+      "properties": {
+        "deductionType": {
+          "$ref": "#/definitions/DeductionType"
+        },
+        "medicalExpenses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MedicalExpense"
+          }
+        },
+        "taxesPaid": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TaxPaid"
+          }
+        },
+        "mortgageInterest": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number"
+            },
+            "dataSources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DataSourceRef"
+              }
+            }
+          },
+          "required": [
+            "total"
+          ],
+          "additionalProperties": false
+        },
+        "investmentInterest": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "dataSources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DataSourceRef"
+              }
+            }
+          },
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        "charitableContributions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CharitableContribution"
+          }
+        },
+        "casualtyTheftLosses": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "dataSources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DataSourceRef"
+              }
+            }
+          },
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "deductionType",
+        "medicalExpenses",
+        "taxesPaid",
+        "mortgageInterest",
+        "charitableContributions"
+      ],
+      "additionalProperties": false
+    },
+    "CreditCategory": {
+      "type": "string",
+      "enum": [
+        "CHILD_TAX_CREDIT",
+        "OTHER_DEPENDENT_CREDIT",
+        "EITC",
+        "CHILD_DEPENDENT_CARE",
+        "AMERICAN_OPPORTUNITY",
+        "LIFETIME_LEARNING",
+        "RETIREMENT_SAVERS_CREDIT",
+        "PREMIUM_TAX_CREDIT",
+        "ADOPTION_CREDIT",
+        "FOREIGN_TAX_CREDIT",
+        "CLEAN_VEHICLE",
+        "RESIDENTIAL_ENERGY",
+        "ELDERLY_DISABLED",
+        "OTHER"
+      ]
+    },
+    "CreditItem": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/CreditCategory"
+        },
+        "claimedAmount": {
+          "type": "number"
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "category",
+        "claimedAmount"
+      ],
+      "additionalProperties": false
+    },
+    "CreditSection": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CreditItem"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "HealthCoverageSection": {
+      "type": "object",
+      "properties": {
+        "hasMarketplaceCoverage": {
+          "type": "boolean"
+        },
+        "form1095A": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "policyNumber": {
+              "type": "string"
+            },
+            "monthlyPremiums": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "monthlySecondLowestCostSilverPlan": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "monthlyAdvancePremiumTaxCredit": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "dataSources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/DataSourceRef"
+              }
+            }
+          },
+          "required": [
+            "policyNumber",
+            "monthlyPremiums",
+            "monthlySecondLowestCostSilverPlan",
+            "monthlyAdvancePremiumTaxCredit"
+          ],
+          "additionalProperties": false
+        },
+        "otherForms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "hasMarketplaceCoverage"
+      ],
+      "additionalProperties": false
+    },
+    "EstimatedTaxPayment": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "jurisdiction": {
+          "type": "string",
+          "enum": [
+            "FEDERAL",
+            "STATE"
+          ]
+        },
+        "stateCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "amount",
+        "date",
+        "jurisdiction"
+      ],
+      "additionalProperties": false
+    },
+    "PaymentSection": {
+      "type": "object",
+      "properties": {
+        "federalWithholdingTotal": {
+          "type": "number"
+        },
+        "estimatedPayments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EstimatedTaxPayment"
+          }
+        },
+        "priorYearRefundApplied": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "federalWithholdingTotal",
+        "estimatedPayments"
+      ],
+      "additionalProperties": false
+    },
+    "ForeignAsset": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "maxValueDuringYear": {
+          "type": "number"
+        },
+        "accountNumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "description",
+        "country",
+        "maxValueDuringYear"
+      ],
+      "additionalProperties": false
+    },
+    "CryptoTransactionType": {
+      "type": "string",
+      "enum": [
+        "BUY",
+        "SELL",
+        "SWAP",
+        "SPEND",
+        "INCOME"
+      ]
+    },
+    "CryptoTransaction": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "type": {
+          "$ref": "#/definitions/CryptoTransactionType"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "assetSymbol": {
+          "type": "string"
+        },
+        "proceedsOrValueUsd": {
+          "type": "number"
+        },
+        "costBasisUsd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "type",
+        "quantity",
+        "assetSymbol",
+        "proceedsOrValueUsd"
+      ],
+      "additionalProperties": false
+    },
+    "ForeignAndCryptoSection": {
+      "type": "object",
+      "properties": {
+        "foreignAssets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ForeignAsset"
+          }
+        },
+        "cryptoTransactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CryptoTransaction"
+          }
+        }
+      },
+      "required": [
+        "foreignAssets",
+        "cryptoTransactions"
+      ],
+      "additionalProperties": false
+    },
+    "HouseholdEmploymentSection": {
+      "type": "object",
+      "properties": {
+        "employerEin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "totalWages": {
+          "type": "number"
+        },
+        "socialSecurityTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "medicareTaxWithheld": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "federalUnemploymentTax": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dataSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DataSourceRef"
+          }
+        }
+      },
+      "required": [
+        "totalWages"
+      ],
+      "additionalProperties": false
+    },
+    "BankAccount": {
+      "type": "object",
+      "properties": {
+        "routingNumber": {
+          "type": "string"
+        },
+        "accountNumber": {
+          "type": "string"
+        },
+        "accountType": {
+          "type": "string",
+          "enum": [
+            "CHECKING",
+            "SAVINGS"
+          ]
+        }
+      },
+      "required": [
+        "routingNumber",
+        "accountNumber",
+        "accountType"
+      ],
+      "additionalProperties": false
+    },
+    "ReturnMetadata": {
+      "type": "object",
+      "properties": {
+        "preparedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preparerFirm": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "efileSubmissionId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

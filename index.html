@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tax Filing Schema Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0d0f14;
+      --bg-secondary: #141820;
+      --bg-tertiary: #1a1f2a;
+      --bg-hover: #232938;
+      --border-primary: #2a3142;
+      --border-accent: #3d4663;
+      --text-primary: #e4e7ed;
+      --text-secondary: #9ca3b4;
+      --text-muted: #5f6a81;
+      --accent-cyan: #22d3ee;
+      --accent-violet: #a78bfa;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-blue: #60a5fa;
+      --glow-cyan: rgba(34, 211, 238, 0.15);
+      --glow-violet: rgba(167, 139, 250, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Animated background */
+    .bg-pattern {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, var(--glow-violet), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, var(--glow-cyan), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(var(--border-primary) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-primary) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, var(--bg-primary) 0%, transparent 100%);
+      padding: 24px 40px;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 32px var(--glow-cyan);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .zoom-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    .zoom-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .zoom-level {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .action-btn {
+      padding: 10px 20px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--border-accent);
+      color: var(--text-primary);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      border: none;
+      color: var(--bg-primary);
+    }
+
+    .action-btn.primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* Main container */
+    .main-container {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      overflow: hidden;
+      padding-top: 100px;
+    }
+
+    /* Tree container */
+    .tree-viewport {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      cursor: grab;
+    }
+
+    .tree-viewport:active {
+      cursor: grabbing;
+    }
+
+    .tree-canvas {
+      min-width: 100%;
+      min-height: 100%;
+      padding: 40px;
+      transform-origin: top left;
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Tree nodes */
+    .tree-root {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree-node {
+      position: relative;
+    }
+
+    .node-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .node-header:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-primary);
+    }
+
+    .node-header.expanded {
+      background: var(--bg-tertiary);
+      border-color: var(--border-accent);
+    }
+
+    .node-toggle {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .node-toggle.expanded {
+      transform: rotate(90deg);
+    }
+
+    .node-toggle.hidden {
+      visibility: hidden;
+    }
+
+    .node-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .node-icon.object {
+      background: linear-gradient(135deg, var(--accent-violet), #7c3aed);
+      color: white;
+    }
+
+    .node-icon.array {
+      background: linear-gradient(135deg, var(--accent-cyan), #06b6d4);
+      color: white;
+    }
+
+    .node-icon.string {
+      background: linear-gradient(135deg, var(--accent-emerald), #10b981);
+      color: white;
+    }
+
+    .node-icon.number {
+      background: linear-gradient(135deg, var(--accent-amber), #f59e0b);
+      color: white;
+    }
+
+    .node-icon.boolean {
+      background: linear-gradient(135deg, var(--accent-rose), #e11d48);
+      color: white;
+    }
+
+    .node-icon.null {
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+    }
+
+    .node-icon.ref {
+      background: linear-gradient(135deg, var(--accent-blue), #3b82f6);
+      color: white;
+    }
+
+    .node-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .node-separator {
+      color: var(--text-muted);
+    }
+
+    .node-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      background: var(--bg-secondary);
+      border-radius: 4px;
+    }
+
+    .node-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .node-value.string {
+      color: var(--accent-emerald);
+    }
+
+    .node-value.number {
+      color: var(--accent-amber);
+    }
+
+    .node-value.boolean {
+      color: var(--accent-rose);
+    }
+
+    .node-value.null {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .node-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      background: var(--bg-secondary);
+      border-radius: 4px;
+      margin-left: auto;
+    }
+
+    .node-ref {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent-blue);
+      padding: 2px 8px;
+      background: rgba(96, 165, 250, 0.1);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .node-ref:hover {
+      background: rgba(96, 165, 250, 0.2);
+      text-decoration: underline;
+    }
+
+    .node-children {
+      margin-left: 20px;
+      padding-left: 16px;
+      border-left: 1px dashed var(--border-primary);
+      display: none;
+    }
+
+    .node-children.visible {
+      display: block;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Search bar */
+    .search-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 280px;
+      padding: 10px 16px 10px 40px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.875rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px var(--glow-cyan);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Highlight */
+    .highlight {
+      background: rgba(251, 191, 36, 0.3);
+      border-radius: 2px;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      max-width: 400px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 12px 24px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      z-index: 100;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .stat-dot.objects { background: var(--accent-violet); }
+    .stat-dot.arrays { background: var(--accent-cyan); }
+    .stat-dot.strings { background: var(--accent-emerald); }
+    .stat-dot.defs { background: var(--accent-blue); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-accent);
+      border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Mini map */
+    .minimap {
+      position: fixed;
+      bottom: 80px;
+      right: 24px;
+      width: 160px;
+      height: 120px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .minimap-content {
+      width: 100%;
+      height: 100%;
+      transform: scale(0.05);
+      transform-origin: top left;
+      pointer-events: none;
+    }
+
+    .minimap-viewport {
+      position: absolute;
+      border: 2px solid var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border-radius: 2px;
+    }
+
+    /* Loading */
+    .loading {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .loading-spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--bg-tertiary);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Help modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.visible {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .modal h2 {
+      font-size: 1.25rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal p {
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .shortcut-key {
+      padding: 4px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .modal-close {
+      margin-top: 24px;
+      width: 100%;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern"></div>
+  <div class="grid-overlay"></div>
+  
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">📋</div>
+        <div>
+          <h1>Tax Filing Schema Explorer</h1>
+          <div class="subtitle">Interactive JSON Schema Visualization</div>
+        </div>
+      </div>
+      
+      <div class="controls">
+        <div class="search-container">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" placeholder="Search properties..." id="searchInput">
+        </div>
+        
+        <div class="zoom-controls">
+          <button class="zoom-btn" id="zoomOut" title="Zoom Out">−</button>
+          <span class="zoom-level" id="zoomLevel">100%</span>
+          <button class="zoom-btn" id="zoomIn" title="Zoom In">+</button>
+          <button class="zoom-btn" id="zoomReset" title="Reset Zoom">⟲</button>
+        </div>
+        
+        <button class="action-btn" id="collapseAll">
+          <span>↓</span> Collapse All
+        </button>
+        <button class="action-btn" id="expandAll">
+          <span>↑</span> Expand All
+        </button>
+        <button class="action-btn" id="helpBtn">
+          <span>?</span> Help
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="tree-viewport" id="viewport">
+      <div class="tree-canvas" id="canvas">
+        <div class="tree-root" id="treeRoot">
+          <!-- Tree will be rendered here -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-dot objects"></span>
+      <span id="objectCount">0</span> Objects
+    </div>
+    <div class="stat-item">
+      <span class="stat-dot arrays"></span>
+      <span id="arrayCount">0</span> Arrays
+    </div>
+    <div class="stat-item">
+      <span class="stat-dot strings"></span>
+      <span id="propCount">0</span> Properties
+    </div>
+    <div class="stat-item">
+      <span class="stat-dot defs"></span>
+      <span id="defCount">0</span> Definitions
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal">
+      <h2>⌨️ Keyboard Shortcuts</h2>
+      <p>Navigate and explore the tax filing schema with ease.</p>
+      <div class="shortcut-list">
+        <div class="shortcut-item">
+          <span>Zoom In</span>
+          <span class="shortcut-key">+</span>
+        </div>
+        <div class="shortcut-item">
+          <span>Zoom Out</span>
+          <span class="shortcut-key">−</span>
+        </div>
+        <div class="shortcut-item">
+          <span>Reset Zoom</span>
+          <span class="shortcut-key">0</span>
+        </div>
+        <div class="shortcut-item">
+          <span>Search</span>
+          <span class="shortcut-key">/</span>
+        </div>
+        <div class="shortcut-item">
+          <span>Expand All</span>
+          <span class="shortcut-key">E</span>
+        </div>
+        <div class="shortcut-item">
+          <span>Collapse All</span>
+          <span class="shortcut-key">C</span>
+        </div>
+        <div class="shortcut-item">
+          <span>Close Modal</span>
+          <span class="shortcut-key">Esc</span>
+        </div>
+      </div>
+      <button class="modal-close" id="closeHelp">Got it!</button>
+    </div>
+  </div>
+
+  <script>
+    // JSON Schema data
+    const schemaData = {"$schema":"http://json-schema.org/draft-07/schema#","$id":"https://example.com/schemas/tax-return.json","title":"TaxReturn","type":"object","required":["taxYear","primaryTaxpayer","filingStatus","dependents","income","adjustments","deductions","credits","healthCoverage","payments","foreignAndCrypto"],"properties":{"taxYear":{"type":"integer","minimum":1900},"primaryTaxpayer":{"$ref":"#/definitions/Taxpayer"},"spouse":{"$ref":"#/definitions/Taxpayer"},"filingStatus":{"$ref":"#/definitions/FilingStatus"},"dependents":{"type":"array","items":{"$ref":"#/definitions/Dependent"}},"income":{"$ref":"#/definitions/IncomeSection"},"adjustments":{"$ref":"#/definitions/AdjustmentSection"},"deductions":{"$ref":"#/definitions/DeductionSection"},"credits":{"$ref":"#/definitions/CreditSection"},"healthCoverage":{"$ref":"#/definitions/HealthCoverageSection"},"payments":{"$ref":"#/definitions/PaymentSection"},"foreignAndCrypto":{"$ref":"#/definitions/ForeignAndCryptoSection"},"householdEmployment":{"$ref":"#/definitions/HouseholdEmploymentSection"},"bankForRefund":{"$ref":"#/definitions/BankAccount"},"metadata":{"$ref":"#/definitions/ReturnMetadata"}},"additionalProperties":false,"definitions":{"FilingStatus":{"type":"string","enum":["SINGLE","MARRIED_FILING_JOINTLY","MARRIED_FILING_SEPARATELY","HEAD_OF_HOUSEHOLD","QUALIFYING_SURVIVING_SPOUSE"]},"DataSourceType":{"type":"string","enum":["USER_ENTERED","EMPLOYER_W2","PAYER_1099","GOVERNMENT_IRS_TRANSCRIPT","GOVERNMENT_SSA","GOVERNMENT_STATE","GOVERNMENT_HEALTH_MARKETPLACE","BANK_FINANCIAL_INSTITUTION","BROKERAGE_CRYPTO_EXCHANGE","MORTGAGE_SERVICER","INSURANCE_PROVIDER","EDUCATIONAL_INSTITUTION","TAX_PROFESSIONAL","OTHER_THIRD_PARTY"]},"DataSourceRef":{"type":"object","properties":{"id":{"type":["string","null"]},"type":{"$ref":"#/definitions/DataSourceType"},"description":{"type":["string","null"]},"documentType":{"type":["string","null"]},"documentId":{"type":["string","null"]}},"required":["type"],"additionalProperties":false},"PersonIdentity":{"type":"object","properties":{"firstName":{"type":"string"},"middleName":{"type":["string","null"]},"lastName":{"type":"string"},"suffix":{"type":["string","null"]},"ssnOrItin":{"type":"string"},"dateOfBirth":{"type":"string","format":"date"},"isBlind":{"type":["boolean","null"]},"isDisabled":{"type":["boolean","null"]},"isDeceased":{"type":["boolean","null"]},"dateOfDeath":{"type":["string","null"],"format":"date"}},"required":["firstName","lastName","ssnOrItin","dateOfBirth"],"additionalProperties":false},"Address":{"type":"object","properties":{"street1":{"type":"string"},"street2":{"type":["string","null"]},"city":{"type":"string"},"state":{"type":"string"},"postalCode":{"type":"string"},"country":{"type":"string"}},"required":["street1","city","state","postalCode","country"],"additionalProperties":false},"Taxpayer":{"type":"object","properties":{"identity":{"$ref":"#/definitions/PersonIdentity"},"contact":{"type":"object","properties":{"email":{"type":["string","null"],"format":"email"},"phone":{"type":["string","null"]}},"additionalProperties":false},"address":{"$ref":"#/definitions/Address"},"residencyStatus":{"type":"string","enum":["US_CITIZEN","RESIDENT_ALIEN","NONRESIDENT_ALIEN"]}},"required":["identity","address","residencyStatus"],"additionalProperties":false},"Dependent":{"type":"object","properties":{"identity":{"$ref":"#/definitions/PersonIdentity"},"relationshipToTaxpayer":{"type":"string"},"livedWithTaxpayerMonths":{"type":"integer","minimum":0,"maximum":12},"isFullTimeStudent":{"type":["boolean","null"]},"isQualifyingChildForCTC":{"type":["boolean","null"]},"isQualifyingRelative":{"type":["boolean","null"]},"supportProvidedByTaxpayerPct":{"type":["number","null"],"minimum":0,"maximum":100},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["identity","relationshipToTaxpayer","livedWithTaxpayerMonths"],"additionalProperties":false},"W2Income":{"type":"object","properties":{"id":{"type":"string"},"employerName":{"type":"string"},"employerEin":{"type":["string","null"]},"employerAddress":{"oneOf":[{"type":"null"},{"$ref":"#/definitions/Address"}]},"wages":{"type":"number"},"federalTaxWithheld":{"type":"number"},"socialSecurityWages":{"type":["number","null"]},"socialSecurityTaxWithheld":{"type":["number","null"]},"medicareWages":{"type":["number","null"]},"medicareTaxWithheld":{"type":["number","null"]},"dependentCareBenefits":{"type":["number","null"]},"retirementPlanIndicator":{"type":["boolean","null"]},"statutoryEmployeeIndicator":{"type":["boolean","null"]},"stateWages":{"type":["number","null"]},"stateTaxWithheld":{"type":["number","null"]},"state":{"type":["string","null"]},"localWages":{"type":["number","null"]},"localTaxWithheld":{"type":["number","null"]},"localityName":{"type":["string","null"]},"otherBoxes":{"type":"object","additionalProperties":{"oneOf":[{"type":"string"},{"type":"number"}]}},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["id","employerName","wages","federalTaxWithheld"],"additionalProperties":false},"SelfEmploymentDocType":{"type":"string","enum":["1099-NEC","1099-MISC","1099-K","NO_FORM"]},"BusinessExpense":{"type":"object","properties":{"category":{"type":"string"},"amount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["category","amount"],"additionalProperties":false},"ScheduleCActivity":{"type":"object","properties":{"id":{"type":"string"},"businessName":{"type":["string","null"]},"ein":{"type":["string","null"]},"principalBusinessCode":{"type":["string","null"]},"accountingMethod":{"type":["string","null"],"enum":["CASH","ACCRUAL",null]},"grossReceipts":{"type":"number"},"docTypeBreakdown":{"type":"array","items":{"type":"object","properties":{"type":{"$ref":"#/definitions/SelfEmploymentDocType"},"amount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["type","amount"],"additionalProperties":false}},"expenses":{"type":"array","items":{"$ref":"#/definitions/BusinessExpense"}},"homeOfficeExpense":{"type":["object","null"],"properties":{"squareFeetHome":{"type":"number"},"squareFeetOffice":{"type":"number"},"simplifiedMethodUsed":{"type":"boolean"},"amount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["squareFeetHome","squareFeetOffice","simplifiedMethodUsed","amount"],"additionalProperties":false},"vehicleExpense":{"type":["object","null"],"properties":{"method":{"type":"string","enum":["MILEAGE","ACTUAL"]},"businessMiles":{"type":["number","null"]},"totalMiles":{"type":["number","null"]},"actualExpenses":{"type":"object","additionalProperties":{"type":"number"}},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["method"],"additionalProperties":false}},"required":["id","grossReceipts"],"additionalProperties":false},"InterestIncome":{"type":"object","properties":{"payerName":{"type":"string"},"taxableInterest":{"type":"number"},"taxExemptInterest":{"type":["number","null"]},"usSavingsBondInterest":{"type":["number","null"]},"foreignInterest":{"type":["number","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["payerName","taxableInterest"],"additionalProperties":false},"DividendIncome":{"type":"object","properties":{"payerName":{"type":"string"},"ordinaryDividends":{"type":"number"},"qualifiedDividends":{"type":["number","null"]},"capitalGainDistributions":{"type":["number","null"]},"foreignTaxPaid":{"type":["number","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["payerName","ordinaryDividends"],"additionalProperties":false},"CapitalAssetType":{"type":"string","enum":["STOCK","BOND","FUND","CRYPTO","OTHER"]},"CapitalGainTransaction":{"type":"object","properties":{"id":{"type":"string"},"assetType":{"$ref":"#/definitions/CapitalAssetType"},"description":{"type":"string"},"acquisitionDate":{"type":"string","format":"date"},"dispositionDate":{"type":"string","format":"date"},"proceeds":{"type":"number"},"costBasis":{"type":"number"},"isWashSale":{"type":["boolean","null"]},"isShortTerm":{"type":"boolean"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["id","assetType","description","acquisitionDate","dispositionDate","proceeds","costBasis","isShortTerm"],"additionalProperties":false},"RetirementDistribution":{"type":"object","properties":{"payerName":{"type":"string"},"grossDistribution":{"type":"number"},"taxableAmount":{"type":["number","null"]},"distributionCode":{"type":["string","null"]},"isIraSimpleSep":{"type":["boolean","null"]},"federalTaxWithheld":{"type":["number","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["payerName","grossDistribution"],"additionalProperties":false},"SocialSecurityIncome":{"type":"object","properties":{"grossBenefits":{"type":"number"},"medicarePremiums":{"type":["number","null"]},"federalTaxWithheld":{"type":["number","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["grossBenefits"],"additionalProperties":false},"UnemploymentIncome":{"type":"object","properties":{"payerName":{"type":"string"},"unemploymentComp":{"type":"number"},"federalTaxWithheld":{"type":["number","null"]},"state":{"type":["string","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["payerName","unemploymentComp"],"additionalProperties":false},"RentalProperty":{"type":"object","properties":{"id":{"type":"string"},"propertyAddress":{"$ref":"#/definitions/Address"},"daysRented":{"type":"integer","minimum":0},"daysPersonalUse":{"type":"integer","minimum":0},"income":{"type":"number"},"expensesByCategory":{"type":"object","additionalProperties":{"type":"number"}},"depreciationAmount":{"type":["number","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["id","propertyAddress","daysRented","daysPersonalUse","income"],"additionalProperties":false},"K1Income":{"type":"object","properties":{"sourceName":{"type":"string"},"ein":{"type":["string","null"]},"formType":{"type":"string","enum":["1065","1120S","1041"]},"ordinaryBusinessIncome":{"type":["number","null"]},"interest":{"type":["number","null"]},"dividends":{"type":["number","null"]},"capitalGain":{"type":["number","null"]},"selfEmploymentEarnings":{"type":["number","null"]},"otherItems":{"type":"object","additionalProperties":{"type":"number"}},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["sourceName","formType"],"additionalProperties":false},"OtherIncomeCategory":{"type":"string","enum":["GAMBLING","ALIMONY_RECEIVED","JURY_DUTY","SCHOLARSHIP_TAXABLE","PRIZE_AWARD","CANCELLATION_OF_DEBT","HOBBY","OTHER"]},"OtherIncomeItem":{"type":"object","properties":{"description":{"type":"string"},"amount":{"type":"number"},"category":{"$ref":"#/definitions/OtherIncomeCategory"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["description","amount","category"],"additionalProperties":false},"IncomeSection":{"type":"object","properties":{"w2s":{"type":"array","items":{"$ref":"#/definitions/W2Income"}},"scheduleCActivities":{"type":"array","items":{"$ref":"#/definitions/ScheduleCActivity"}},"interest":{"type":"array","items":{"$ref":"#/definitions/InterestIncome"}},"dividends":{"type":"array","items":{"$ref":"#/definitions/DividendIncome"}},"capitalGains":{"type":"array","items":{"$ref":"#/definitions/CapitalGainTransaction"}},"retirementDistributions":{"type":"array","items":{"$ref":"#/definitions/RetirementDistribution"}},"socialSecurity":{"oneOf":[{"type":"null"},{"$ref":"#/definitions/SocialSecurityIncome"}]},"unemployment":{"type":"array","items":{"$ref":"#/definitions/UnemploymentIncome"}},"rentals":{"type":"array","items":{"$ref":"#/definitions/RentalProperty"}},"k1s":{"type":"array","items":{"$ref":"#/definitions/K1Income"}},"otherIncome":{"type":"array","items":{"$ref":"#/definitions/OtherIncomeItem"}}},"required":["w2s","scheduleCActivities","interest","dividends","capitalGains","retirementDistributions","unemployment","rentals","k1s","otherIncome"],"additionalProperties":false},"AdjustmentCategory":{"type":"string","enum":["EDUCATOR_EXPENSES","HSA_DEDUCTION","SELF_EMPLOYED_HEALTH_INSURANCE","SELF_EMPLOYED_RETIREMENT","STUDENT_LOAN_INTEREST","TRADITIONAL_IRA_CONTRIBUTION","ALIMONY_PAID","EARLY_WITHDRAWAL_PENALTY","OTHER"]},"AdjustmentItem":{"type":"object","properties":{"category":{"$ref":"#/definitions/AdjustmentCategory"},"amount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["category","amount"],"additionalProperties":false},"AdjustmentSection":{"type":"object","properties":{"items":{"type":"array","items":{"$ref":"#/definitions/AdjustmentItem"}}},"required":["items"],"additionalProperties":false},"DeductionType":{"type":"string","enum":["STANDARD","ITEMIZED"]},"MedicalExpense":{"type":"object","properties":{"amount":{"type":"number"},"description":{"type":["string","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["amount"],"additionalProperties":false},"TaxPaidCategory":{"type":"string","enum":["STATE_INCOME","STATE_SALES","REAL_ESTATE","PERSONAL_PROPERTY","OTHER"]},"TaxPaid":{"type":"object","properties":{"category":{"$ref":"#/definitions/TaxPaidCategory"},"amount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["category","amount"],"additionalProperties":false},"CharitableContributionType":{"type":"string","enum":["CASH","NONCASH"]},"CharitableContribution":{"type":"object","properties":{"type":{"$ref":"#/definitions/CharitableContributionType"},"amount":{"type":"number"},"organizationName":{"type":["string","null"]},"description":{"type":["string","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["type","amount"],"additionalProperties":false},"DeductionSection":{"type":"object","properties":{"deductionType":{"$ref":"#/definitions/DeductionType"},"medicalExpenses":{"type":"array","items":{"$ref":"#/definitions/MedicalExpense"}},"taxesPaid":{"type":"array","items":{"$ref":"#/definitions/TaxPaid"}},"mortgageInterest":{"type":"object","properties":{"total":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["total"],"additionalProperties":false},"investmentInterest":{"type":["object","null"],"properties":{"amount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["amount"],"additionalProperties":false},"charitableContributions":{"type":"array","items":{"$ref":"#/definitions/CharitableContribution"}},"casualtyTheftLosses":{"type":["object","null"],"properties":{"amount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["amount"],"additionalProperties":false}},"required":["deductionType","medicalExpenses","taxesPaid","mortgageInterest","charitableContributions"],"additionalProperties":false},"CreditCategory":{"type":"string","enum":["CHILD_TAX_CREDIT","OTHER_DEPENDENT_CREDIT","EITC","CHILD_DEPENDENT_CARE","AMERICAN_OPPORTUNITY","LIFETIME_LEARNING","RETIREMENT_SAVERS_CREDIT","PREMIUM_TAX_CREDIT","ADOPTION_CREDIT","FOREIGN_TAX_CREDIT","CLEAN_VEHICLE","RESIDENTIAL_ENERGY","ELDERLY_DISABLED","OTHER"]},"CreditItem":{"type":"object","properties":{"category":{"$ref":"#/definitions/CreditCategory"},"claimedAmount":{"type":"number"},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["category","claimedAmount"],"additionalProperties":false},"CreditSection":{"type":"object","properties":{"items":{"type":"array","items":{"$ref":"#/definitions/CreditItem"}}},"required":["items"],"additionalProperties":false},"HealthCoverageSection":{"type":"object","properties":{"hasMarketplaceCoverage":{"type":"boolean"},"form1095A":{"type":["object","null"],"properties":{"policyNumber":{"type":"string"},"monthlyPremiums":{"type":"array","items":{"type":"number"}},"monthlySecondLowestCostSilverPlan":{"type":"array","items":{"type":"number"}},"monthlyAdvancePremiumTaxCredit":{"type":"array","items":{"type":"number"}},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["policyNumber","monthlyPremiums","monthlySecondLowestCostSilverPlan","monthlyAdvancePremiumTaxCredit"],"additionalProperties":false},"otherForms":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["hasMarketplaceCoverage"],"additionalProperties":false},"EstimatedTaxPayment":{"type":"object","properties":{"amount":{"type":"number"},"date":{"type":"string","format":"date"},"jurisdiction":{"type":"string","enum":["FEDERAL","STATE"]},"stateCode":{"type":["string","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["amount","date","jurisdiction"],"additionalProperties":false},"PaymentSection":{"type":"object","properties":{"federalWithholdingTotal":{"type":"number"},"estimatedPayments":{"type":"array","items":{"$ref":"#/definitions/EstimatedTaxPayment"}},"priorYearRefundApplied":{"type":["number","null"]}},"required":["federalWithholdingTotal","estimatedPayments"],"additionalProperties":false},"ForeignAsset":{"type":"object","properties":{"description":{"type":"string"},"country":{"type":"string"},"maxValueDuringYear":{"type":"number"},"accountNumber":{"type":["string","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["description","country","maxValueDuringYear"],"additionalProperties":false},"CryptoTransactionType":{"type":"string","enum":["BUY","SELL","SWAP","SPEND","INCOME"]},"CryptoTransaction":{"type":"object","properties":{"id":{"type":"string"},"date":{"type":"string","format":"date"},"type":{"$ref":"#/definitions/CryptoTransactionType"},"quantity":{"type":"number"},"assetSymbol":{"type":"string"},"proceedsOrValueUsd":{"type":"number"},"costBasisUsd":{"type":["number","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["id","date","type","quantity","assetSymbol","proceedsOrValueUsd"],"additionalProperties":false},"ForeignAndCryptoSection":{"type":"object","properties":{"foreignAssets":{"type":"array","items":{"$ref":"#/definitions/ForeignAsset"}},"cryptoTransactions":{"type":"array","items":{"$ref":"#/definitions/CryptoTransaction"}}},"required":["foreignAssets","cryptoTransactions"],"additionalProperties":false},"HouseholdEmploymentSection":{"type":"object","properties":{"employerEin":{"type":["string","null"]},"totalWages":{"type":"number"},"socialSecurityTaxWithheld":{"type":["number","null"]},"medicareTaxWithheld":{"type":["number","null"]},"federalUnemploymentTax":{"type":["number","null"]},"dataSources":{"type":"array","items":{"$ref":"#/definitions/DataSourceRef"}}},"required":["totalWages"],"additionalProperties":false},"BankAccount":{"type":"object","properties":{"routingNumber":{"type":"string"},"accountNumber":{"type":"string"},"accountType":{"type":"string","enum":["CHECKING","SAVINGS"]}},"required":["routingNumber","accountNumber","accountType"],"additionalProperties":false},"ReturnMetadata":{"type":"object","properties":{"preparedBy":{"type":["string","null"]},"preparerFirm":{"type":["string","null"]},"efileSubmissionId":{"type":["string","null"]}},"additionalProperties":false}}};
+
+    // App state
+    let zoomLevel = 1;
+    let stats = { objects: 0, arrays: 0, props: 0, defs: 0 };
+    let nodeIdCounter = 0;
+
+    // DOM elements
+    const viewport = document.getElementById('viewport');
+    const canvas = document.getElementById('canvas');
+    const treeRoot = document.getElementById('treeRoot');
+    const searchInput = document.getElementById('searchInput');
+    const zoomLevelDisplay = document.getElementById('zoomLevel');
+    const tooltip = document.getElementById('tooltip');
+    const helpModal = document.getElementById('helpModal');
+
+    // Helper functions
+    function getTypeIcon(type, hasRef) {
+      if (hasRef) return '🔗';
+      switch (type) {
+        case 'object': return '{ }';
+        case 'array': return '[ ]';
+        case 'string': return 'Aa';
+        case 'number': case 'integer': return '#';
+        case 'boolean': return '⊙';
+        case 'null': return '∅';
+        default: return '?';
+      }
+    }
+
+    function getTypeClass(type, hasRef) {
+      if (hasRef) return 'ref';
+      if (Array.isArray(type)) {
+        return type.find(t => t !== 'null') || 'null';
+      }
+      return type || 'null';
+    }
+
+    function formatType(schema) {
+      if (schema.$ref) {
+        const refName = schema.$ref.split('/').pop();
+        return refName;
+      }
+      if (schema.enum) {
+        return `enum[${schema.enum.length}]`;
+      }
+      if (Array.isArray(schema.type)) {
+        return schema.type.filter(t => t !== 'null').join(' | ') + (schema.type.includes('null') ? '?' : '');
+      }
+      if (schema.oneOf) {
+        return 'oneOf';
+      }
+      return schema.type || 'any';
+    }
+
+    function countChildren(obj) {
+      if (!obj || typeof obj !== 'object') return 0;
+      if (obj.properties) return Object.keys(obj.properties).length;
+      if (Array.isArray(obj)) return obj.length;
+      return Object.keys(obj).length;
+    }
+
+    // Create tree node
+    function createTreeNode(key, schema, isRoot = false, depth = 0) {
+      const nodeId = `node-${nodeIdCounter++}`;
+      const node = document.createElement('div');
+      node.className = 'tree-node';
+      node.id = nodeId;
+
+      const hasRef = !!schema.$ref;
+      const type = schema.type || (schema.properties ? 'object' : (schema.enum ? 'string' : 'any'));
+      const typeClass = getTypeClass(type, hasRef);
+      const isExpandable = schema.properties || schema.definitions || 
+                          (schema.type === 'array' && schema.items) || 
+                          schema.oneOf || schema.$ref;
+
+      // Count stats
+      if (type === 'object' || schema.properties) stats.objects++;
+      if (type === 'array') stats.arrays++;
+      if (key && key !== 'definitions') stats.props++;
+      if (key === 'definitions') stats.defs = Object.keys(schema).length;
+
+      // Header
+      const header = document.createElement('div');
+      header.className = 'node-header';
+      
+      const toggle = document.createElement('span');
+      toggle.className = `node-toggle ${isExpandable ? '' : 'hidden'}`;
+      toggle.innerHTML = '▶';
+      
+      const icon = document.createElement('span');
+      icon.className = `node-icon ${typeClass}`;
+      icon.textContent = getTypeIcon(type, hasRef);
+      
+      const keySpan = document.createElement('span');
+      keySpan.className = 'node-key';
+      keySpan.textContent = key || 'root';
+      
+      header.appendChild(toggle);
+      header.appendChild(icon);
+      header.appendChild(keySpan);
+
+      // Add type badge
+      if (!isRoot || schema.title) {
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'node-type';
+        typeBadge.textContent = isRoot && schema.title ? schema.title : formatType(schema);
+        header.appendChild(typeBadge);
+      }
+
+      // Add ref link
+      if (hasRef) {
+        const refLink = document.createElement('span');
+        refLink.className = 'node-ref';
+        const refName = schema.$ref.split('/').pop();
+        refLink.textContent = `→ ${refName}`;
+        refLink.onclick = (e) => {
+          e.stopPropagation();
+          scrollToDefinition(refName);
+        };
+        header.appendChild(refLink);
+      }
+
+      // Add count for objects/arrays
+      const childCount = countChildren(schema.properties || schema.definitions);
+      if (childCount > 0) {
+        const count = document.createElement('span');
+        count.className = 'node-count';
+        count.textContent = `${childCount} ${childCount === 1 ? 'item' : 'items'}`;
+        header.appendChild(count);
+      }
+
+      // Add enum values preview
+      if (schema.enum && schema.enum.length <= 5) {
+        const enumPreview = document.createElement('span');
+        enumPreview.className = 'node-value string';
+        enumPreview.textContent = schema.enum.slice(0, 3).map(v => `"${v}"`).join(', ') + 
+                                   (schema.enum.length > 3 ? '...' : '');
+        enumPreview.style.marginLeft = 'auto';
+        enumPreview.style.fontSize = '0.75rem';
+        enumPreview.style.opacity = '0.7';
+        header.appendChild(enumPreview);
+      }
+
+      node.appendChild(header);
+
+      // Children container
+      if (isExpandable) {
+        const children = document.createElement('div');
+        children.className = 'node-children';
+        children.dataset.loaded = 'false';
+        node.appendChild(children);
+
+        header.onclick = () => toggleNode(node, schema, depth);
+
+        // Auto-expand first level for root
+        if (isRoot || depth === 0) {
+          setTimeout(() => toggleNode(node, schema, depth), 50);
+        }
+      }
+
+      return node;
+    }
+
+    // Toggle node expansion
+    function toggleNode(node, schema, depth) {
+      const header = node.querySelector('.node-header');
+      const toggle = node.querySelector('.node-toggle');
+      const children = node.querySelector('.node-children');
+      
+      if (!children) return;
+
+      const isExpanded = children.classList.contains('visible');
+      
+      if (isExpanded) {
+        children.classList.remove('visible');
+        header.classList.remove('expanded');
+        toggle.classList.remove('expanded');
+      } else {
+        // Load children if not loaded
+        if (children.dataset.loaded === 'false') {
+          loadChildren(children, schema, depth);
+          children.dataset.loaded = 'true';
+        }
+        children.classList.add('visible');
+        header.classList.add('expanded');
+        toggle.classList.add('expanded');
+      }
+    }
+
+    // Load children nodes
+    function loadChildren(container, schema, depth) {
+      // Handle properties
+      if (schema.properties) {
+        const required = schema.required || [];
+        Object.entries(schema.properties).forEach(([key, value]) => {
+          const childNode = createTreeNode(key, value, false, depth + 1);
+          if (required.includes(key)) {
+            childNode.querySelector('.node-key').style.fontWeight = '600';
+          }
+          container.appendChild(childNode);
+        });
+      }
+
+      // Handle definitions
+      if (schema.definitions) {
+        stats.defs = Object.keys(schema.definitions).length;
+        Object.entries(schema.definitions).forEach(([key, value]) => {
+          const childNode = createTreeNode(key, value, false, depth + 1);
+          childNode.dataset.definition = key;
+          container.appendChild(childNode);
+        });
+      }
+
+      // Handle array items
+      if (schema.type === 'array' && schema.items) {
+        const itemNode = createTreeNode('[items]', schema.items, false, depth + 1);
+        container.appendChild(itemNode);
+      }
+
+      // Handle oneOf
+      if (schema.oneOf) {
+        schema.oneOf.forEach((opt, i) => {
+          const optNode = createTreeNode(`option ${i + 1}`, opt, false, depth + 1);
+          container.appendChild(optNode);
+        });
+      }
+
+      // Handle resolved $ref
+      if (schema.$ref) {
+        const refName = schema.$ref.split('/').pop();
+        const resolved = schemaData.definitions?.[refName];
+        if (resolved) {
+          Object.entries(resolved.properties || {}).forEach(([key, value]) => {
+            const childNode = createTreeNode(key, value, false, depth + 1);
+            container.appendChild(childNode);
+          });
+        }
+      }
+    }
+
+    // Scroll to definition
+    function scrollToDefinition(defName) {
+      const defNode = document.querySelector(`[data-definition="${defName}"]`);
+      if (defNode) {
+        // First expand definitions if not expanded
+        const defsNode = document.querySelector('[data-definition]')?.parentElement;
+        if (defsNode && !defsNode.classList.contains('visible')) {
+          const parentNode = defsNode.parentElement;
+          const parentSchema = schemaData;
+          toggleNode(parentNode, parentSchema, 0);
+        }
+
+        defNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        defNode.querySelector('.node-header').style.background = 'var(--glow-cyan)';
+        setTimeout(() => {
+          defNode.querySelector('.node-header').style.background = '';
+        }, 2000);
+      }
+    }
+
+    // Zoom functions
+    function setZoom(level) {
+      zoomLevel = Math.max(0.25, Math.min(2, level));
+      canvas.style.transform = `scale(${zoomLevel})`;
+      zoomLevelDisplay.textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    // Search
+    function searchTree(query) {
+      const allNodes = document.querySelectorAll('.tree-node');
+      
+      // Clear previous highlights
+      document.querySelectorAll('.highlight').forEach(el => {
+        el.classList.remove('highlight');
+      });
+
+      if (!query) return;
+
+      const lowerQuery = query.toLowerCase();
+      
+      allNodes.forEach(node => {
+        const key = node.querySelector('.node-key');
+        if (key && key.textContent.toLowerCase().includes(lowerQuery)) {
+          key.classList.add('highlight');
+          
+          // Expand parent nodes
+          let parent = node.parentElement;
+          while (parent) {
+            if (parent.classList.contains('node-children') && !parent.classList.contains('visible')) {
+              parent.classList.add('visible');
+              const parentHeader = parent.previousElementSibling;
+              if (parentHeader) {
+                parentHeader.classList.add('expanded');
+                parentHeader.querySelector('.node-toggle')?.classList.add('expanded');
+              }
+            }
+            parent = parent.parentElement;
+          }
+        }
+      });
+    }
+
+    // Expand/Collapse all
+    function expandAll() {
+      document.querySelectorAll('.tree-node').forEach(node => {
+        const children = node.querySelector('.node-children');
+        if (children && !children.classList.contains('visible')) {
+          const header = node.querySelector('.node-header');
+          header?.click();
+        }
+      });
+    }
+
+    function collapseAll() {
+      document.querySelectorAll('.node-children.visible').forEach(children => {
+        children.classList.remove('visible');
+        const header = children.previousElementSibling;
+        if (header) {
+          header.classList.remove('expanded');
+          header.querySelector('.node-toggle')?.classList.remove('expanded');
+        }
+      });
+    }
+
+    // Initialize
+    function init() {
+      // Render tree
+      const rootNode = createTreeNode(schemaData.title || 'TaxReturn', schemaData, true, 0);
+      treeRoot.appendChild(rootNode);
+
+      // Also add definitions as a sibling section
+      if (schemaData.definitions) {
+        const defsNode = createTreeNode('definitions', { 
+          type: 'object', 
+          definitions: schemaData.definitions 
+        }, false, 0);
+        defsNode.querySelector('.node-icon').className = 'node-icon ref';
+        defsNode.querySelector('.node-icon').textContent = '📚';
+        treeRoot.appendChild(defsNode);
+      }
+
+      // Update stats
+      document.getElementById('objectCount').textContent = stats.objects;
+      document.getElementById('arrayCount').textContent = stats.arrays;
+      document.getElementById('propCount').textContent = stats.props;
+      document.getElementById('defCount').textContent = stats.defs;
+
+      // Event listeners
+      document.getElementById('zoomIn').onclick = () => setZoom(zoomLevel + 0.1);
+      document.getElementById('zoomOut').onclick = () => setZoom(zoomLevel - 0.1);
+      document.getElementById('zoomReset').onclick = () => setZoom(1);
+      document.getElementById('expandAll').onclick = expandAll;
+      document.getElementById('collapseAll').onclick = collapseAll;
+      document.getElementById('helpBtn').onclick = () => helpModal.classList.add('visible');
+      document.getElementById('closeHelp').onclick = () => helpModal.classList.remove('visible');
+
+      searchInput.oninput = (e) => searchTree(e.target.value);
+
+      // Keyboard shortcuts
+      document.onkeydown = (e) => {
+        if (e.key === 'Escape') {
+          helpModal.classList.remove('visible');
+        }
+        if (e.target === searchInput) return;
+        
+        switch (e.key) {
+          case '+':
+          case '=':
+            setZoom(zoomLevel + 0.1);
+            break;
+          case '-':
+            setZoom(zoomLevel - 0.1);
+            break;
+          case '0':
+            setZoom(1);
+            break;
+          case '/':
+            e.preventDefault();
+            searchInput.focus();
+            break;
+          case 'e':
+          case 'E':
+            expandAll();
+            break;
+          case 'c':
+          case 'C':
+            collapseAll();
+            break;
+        }
+      };
+
+      // Mouse wheel zoom
+      viewport.onwheel = (e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const delta = e.deltaY > 0 ? -0.1 : 0.1;
+          setZoom(zoomLevel + delta);
+        }
+      };
+
+      // Pan with mouse drag
+      let isPanning = false;
+      let startX, startY, scrollLeft, scrollTop;
+
+      viewport.onmousedown = (e) => {
+        if (e.target.closest('.node-header')) return;
+        isPanning = true;
+        startX = e.pageX - viewport.offsetLeft;
+        startY = e.pageY - viewport.offsetTop;
+        scrollLeft = viewport.scrollLeft;
+        scrollTop = viewport.scrollTop;
+      };
+
+      viewport.onmouseleave = () => isPanning = false;
+      viewport.onmouseup = () => isPanning = false;
+      viewport.onmousemove = (e) => {
+        if (!isPanning) return;
+        e.preventDefault();
+        const x = e.pageX - viewport.offsetLeft;
+        const y = e.pageY - viewport.offsetTop;
+        viewport.scrollLeft = scrollLeft - (x - startX);
+        viewport.scrollTop = scrollTop - (y - startY);
+      };
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>
+
